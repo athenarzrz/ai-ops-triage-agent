@@ -1,0 +1,93 @@
+{
+  "name": "AI Operations & Document Triage Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ops-intake",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Incoming Email / Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ai-ops:8010/api/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"sender\": $json.sender, \"subject\": $json.subject, \"content\": $json.content, \"source_type\": \"webhook\"}",
+        "options": {}
+      },
+      "id": "triage-http",
+      "name": "Triage via AI Ops Engine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.target_queue }}",
+                    "value2": "engineering-oncall"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "oncall"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.target_queue }}",
+                    "value2": "finance-ap"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "finance"
+            }
+          ]
+        }
+      },
+      "id": "route-queue",
+      "name": "Route by Target Queue",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#ops-alerts",
+        "text": "=🚨 [{{ $json.priority }}] {{ $json.subject }} ({{ $json.status }})\nQueue: {{ $json.target_queue }} | SLA: {{ $json.sla_minutes }}m\nSummary: {{ $json.summary }}"
+      },
+      "id": "slack-alert",
+      "name": "Notify Ops Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [980, 260]
+    }
+  ],
+  "connections": {
+    "Incoming Email / Ticket Webhook": {
+      "main": [[{"node": "Triage via AI Ops Engine", "type": "main", "index": 0}]]
+    },
+    "Triage via AI Ops Engine": {
+      "main": [[{"node": "Route by Target Queue", "type": "main", "index": 0}]]
+    },
+    "Route by Target Queue": {
+      "main": [[{"node": "Notify Ops Slack", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

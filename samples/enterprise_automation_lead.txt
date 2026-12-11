@@ -1,0 +1,7 @@
+From: vp.ops@meridianhealth.com
+Subject: Looking to automate patient intake & spreadsheet workflows ($12,000 budget)
+
+Hi,
+We run 14 clinics and currently have 3 staff members manually copying intake forms into our CRM.
+We want to replace this with a Python + n8n automation pipeline. Allocated Q1 budget is $12,000.
+Can you send a proposal and timeline?

@@ -1,0 +1,10 @@
+From: cto@finflow.io
+To: support@ops.local
+Subject: URGENT: Production API webhook 500 error / outage
+Date: Fri, 11 Dec 2026 18:10:00 +0000
+Content-Type: text/plain; charset="utf-8"
+
+Hi team,
+
+Our production down alert fired 5 minutes ago: all /api/webhook calls are returning 500 error.
+Customers cannot login and live order sync is blocked. Need SEV1 engineering response ASAP.

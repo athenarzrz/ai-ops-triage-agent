@@ -1,0 +1,12 @@
+services:
+  ai-ops:
+    build: .
+    ports:
+      - "8010:8010"
+    env_file:
+      - .env.example
+    environment:
+      - OPS_DB_PATH=/app/data/ai_ops.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
